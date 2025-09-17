@@ -2,7 +2,26 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
+from django.utils.deconstruct import deconstructible  # Optional: Only if you're using it
 from datetime import timedelta
+import uuid
+import hashlib
+import os
+from cloudinary.models import CloudinaryField
+
+
+
+@deconstructible
+class PathAndRename:
+    def __init__(self, sub_path):
+        self.path = sub_path
+
+    def __call__(self, instance, filename):
+        ext = filename.split('.')[-1]
+        # Generate hash similar to your screenshot
+        hash_name = hashlib.md5(f"{uuid.uuid4()}{filename}".encode()).hexdigest()
+        filename = f"{hash_name}.{ext}"
+        return os.path.join(self.path, filename)
 
 
 # User model extending Django's AbstractUser
@@ -21,21 +40,21 @@ class PasswordResetCode(models.Model):
     code = models.CharField(max_length=10)
     created_at = models.DateTimeField(auto_now_add=True)
     is_used = models.BooleanField(default=False)
-    
+
     def is_valid(self):
         # Check if code is not used and not expired (10 minutes)
-        return (not self.is_used and 
+        return (not self.is_used and
                 timezone.now() < self.created_at + timedelta(minutes=10))
-    
+
     def __str__(self):
         return f"Reset code for {self.email}"
-    
+
     class Meta:
         ordering = ['-created_at']
         verbose_name = 'Password Reset Code'
         verbose_name_plural = 'Password Reset Codes'
 
-# Product model
+
 class Product(models.Model):
     name = models.CharField(max_length=365)
     description = models.TextField()
@@ -50,10 +69,9 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
-# Image model
 class Image(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
-    image_url = models.ImageField(upload_to='product_images/')  
+    image_url = models.ImageField(upload_to='images', default='images/placeholder.png')  # Add default
     uploaded = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -89,7 +107,7 @@ class Order(models.Model):
         ('delivered', 'Delivered'),
         ('cancelled', 'Cancelled'),
     ]
-    
+
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='orders')
     guest_email = models.EmailField(null=True, blank=True)
     guest_phone_numbre = models.CharField(max_length=15, blank=True, null=True)
@@ -97,7 +115,7 @@ class Order(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     city = models.CharField(max_length=25, blank=False, null=False, default= "No city provided")
     region = models.CharField(max_length=25, blank=False, null=False, default= "No city provided")
-    address = models.TextField(default= "No address provided" )  
+    address = models.TextField(default= "No address provided" )
     note = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -105,7 +123,7 @@ class Order(models.Model):
         if self.user:
             return f"Order #{self.id} by {self.user.username}"
         return f"Order #{self.id} by Guest ({self.guest_email})"
-    
+
     def save(self, *args, **kwargs):
         # Ensure either user or guest_email is provided
         if not self.user and not self.guest_email:
@@ -130,7 +148,7 @@ class SpinnerReward(models.Model):
         ('free_product', 'Free Product'),
         ('bonus_points', 'Bonus Points'),
     ]
-    
+
     name = models.CharField(max_length=100)
     reward_type = models.CharField(max_length=20, choices=REWARD_TYPES)
     value = models.DecimalField(max_digits=10, decimal_places=2)  # Percentage for discounts, product_id for free products, amount for bonus points
@@ -158,7 +176,7 @@ class PointHistory(models.Model):
         ('spent', 'Spent'),
         ('reward', 'Reward'),
     ]
-    
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='point_history')
     points = models.IntegerField()  # Can be positive (earned) or negative (spent)
     transaction_type = models.CharField(max_length=10, choices=TRANSACTION_TYPES)
@@ -177,7 +195,7 @@ class UserHistory(models.Model):
         ('spinner_used', 'Spinner Used'),
         ('comment_added', 'Comment Added'),
     ]
-    
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='history')
     action_type = models.CharField(max_length=20, choices=ACTION_TYPES)
     description = models.CharField(max_length=255, blank=True)

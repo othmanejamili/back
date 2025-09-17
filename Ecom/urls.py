@@ -8,6 +8,9 @@ from Ecomm.views import (
 from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import path, include
+from django.views.decorators.cache import cache_control
+from django.views.static import serve
+from django.urls import  re_path
 
 router = DefaultRouter()
 router.register(r'users', UserViewSet)
@@ -37,3 +40,9 @@ urlpatterns = [
 # Add this at the end of the file to serve media files during development
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    # Serve static files in production (ONLY if PythonAnywhere is not handling it)
+    urlpatterns += [
+        re_path(r"^static/(?P<path>.*)$", cache_control(max_age=31536000)(serve), {"document_root": settings.STATIC_ROOT}),
+        re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]

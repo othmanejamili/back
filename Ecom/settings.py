@@ -12,7 +12,12 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+import cloudinary
+import cloudinary.uploader
 
+
+load_dotenv()
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -28,7 +33,7 @@ SECRET_KEY = 'django-insecure-zkr7ewisxrc%bn2^&8ph1^j14l_5j9&=_%m1q)e^rah(#bp60z
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['othy.pythonanywhere.com','testserver']  # lowercase!
 
 
 # Application definition
@@ -45,7 +50,42 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'rest_framework.authtoken',
+    'cloudinary_storage',
+    'cloudinary',
 ]
+
+
+
+
+    # settings.py
+# settings.py
+SESSION_SERIALIZER = 'django.contrib.sessions.serializers.JSONSerializer'
+    # For django-cloudinary-storage
+
+
+cloudinary.config(
+    cloud_name=os.getenv('CLOUDINARY_CLOUD_NAME'),
+    api_key=os.getenv('CLOUDINARY_API_KEY'),
+    api_secret=os.getenv('CLOUDINARY_API_SECRET'),
+    secure=True
+)
+
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
+    'API_KEY': os.getenv('CLOUDINARY_API_KEY'),
+    'API_SECRET': os.getenv('CLOUDINARY_API_SECRET'),
+}
+
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+
+
+
+
+
+
+
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -101,14 +141,18 @@ CACHES = {
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-DATABASES = {  
+DATABASES = {
     'default': {
-        'ENGINE': 'mysql.connector.django',
-        'NAME': 'Ecomm',
-        'USER': 'root',
-        'PASSWORD': '',
-        'HOST': 'localhost',
-        'PORT': '3306'
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'Othy$default',
+        'USER': 'Othy',
+        'PASSWORD': 'QWERTYUIOP!@#123',
+        'HOST': 'Othy.mysql.pythonanywhere-services.com',
+        'PORT': '3306',
+        'OPTIONS': {
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            'charset': 'utf8mb4',
+        },
     }
 }
 
@@ -154,6 +198,13 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+STATIC_URL = 'static/'
+
+# Default primary key field type
+# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -165,6 +216,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
+
 
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',  # Use Django's default backend
@@ -205,7 +257,7 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True  # Use TLS
 EMAIL_USE_SSL = False  # Don't use SSL
 EMAIL_HOST_USER = 'othmanejamili19@gmail.com'  # Your email address
-EMAIL_HOST_PASSWORD = 'nqxm clbz idte nvof'  
+EMAIL_HOST_PASSWORD = 'nqxm clbz idte nvof'
 DEFAULT_FROM_EMAIL = 'othmanejamili19@gmail.com'
 
 # Qwertyuiop!@#1 Your email password or app password
